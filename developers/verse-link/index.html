@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open a Verse from Your App · Hagios Tech</title>
+    <meta name="description" content="How other Android apps can open the Hebrew/Greek Interlinear Bible (English or Spanish) directly on a verse, with a link or intent extras.">
+    <meta name="theme-color" content="#07090d">
+    <link rel="icon" type="image/jpeg" href="/images/hagiostech-logo.jpg">
+    <link rel="canonical" href="https://hagiostech.com/developers/verse-link/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07090d;
+            --bg-raised: #0e1218;
+            --card: rgba(255, 255, 255, 0.035);
+            --code-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text: #e7ebf0;
+            --muted: #8d97a5;
+            --accent: #3ee0ff;
+            --hl-keyword: #c792ea;
+            --hl-type: #82aaff;
+            --hl-string: #c3e88d;
+            --hl-number: #f78c6c;
+            --hl-method: #ffcb6b;
+            --hl-comment: #6f7a8a;
+            --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f5f7fa;
+                --bg-raised: #ffffff;
+                --card: #ffffff;
+                --code-bg: #eef1f5;
+                --border: rgba(10, 20, 35, 0.1);
+                --border-strong: rgba(10, 20, 35, 0.2);
+                --text: #0d1420;
+                --muted: #556070;
+                --accent: #0089b3;
+                --hl-keyword: #8b2bb9;
+                --hl-type: #2f5bea;
+                --hl-string: #2e7d32;
+                --hl-number: #b35900;
+                --hl-method: #8a5a00;
+                --hl-comment: #6a737d;
+            }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+        .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+        .mono {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: color-mix(in srgb, var(--bg) 72%, transparent);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav { display: flex; align-items: center; height: 64px; }
+        .brand { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 600; }
+        .brand:hover { text-decoration: none; }
+        .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-strong); }
+
+        main { padding: 64px 0 80px; }
+
+        .eyebrow { color: var(--accent); }
+        h1 {
+            margin: 10px 0 14px;
+            font-size: clamp(2rem, 5vw, 2.9rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+        .lede { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; }
+
+        h2 {
+            margin: 56px 0 12px;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+        p, ul { margin: 0 0 14px; }
+        li { margin-bottom: 4px; }
+
+        code {
+            font-family: var(--mono);
+            font-size: 0.86em;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: var(--code-bg);
+            overflow-wrap: anywhere;
+            font-variant-ligatures: none;
+        }
+        pre {
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--code-bg);
+            overflow-x: auto;
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+        pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+        pre .hk { color: var(--hl-keyword); }
+        pre .ht { color: var(--hl-type); }
+        pre .hs { color: var(--hl-string); }
+        pre .hn { color: var(--hl-number); }
+        pre .hm { color: var(--hl-method); }
+        pre .hc { color: var(--hl-comment); font-style: italic; }
+
+        .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { color: var(--muted); font-weight: 500; }
+
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 2px 16px;
+            margin: 0 0 18px;
+            padding: 0;
+            list-style: none;
+            font-size: 0.92rem;
+        }
+        .books li { margin: 0; display: flex; gap: 10px; }
+        .books .n { font-family: var(--mono); color: var(--muted); min-width: 2ch; text-align: right; }
+        .books-head { color: var(--muted); margin: 18px 0 6px; }
+
+        footer { padding: 32px 0 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+        footer a { color: var(--muted); }
+        footer a:hover { color: var(--text); }
+
+        @media (max-width: 600px) {
+            .wrap { padding: 0 16px; }
+            main { padding: 40px 0 64px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap nav">
+            <a class="brand" href="/">
+                <img src="/images/hagiostech-logo.jpg" alt="" width="34" height="34">
+                Hagios Tech, Inc.
+            </a>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <span class="eyebrow mono">For Android developers</span>
+        <h1>Open a verse from your app</h1>
+        <p class="lede">
+            Your Android app can open the Hebrew/Greek Interlinear Bible, in English or Spanish,
+            directly on a verse, so your readers jump straight to its interlinear text. Everything
+            happens on the device, so it works offline.
+        </p>
+
+        <p>
+            This is a stable contract: the link format, extra names and numbering below will not change.
+        </p>
+
+        <h2>The apps</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>App</th><th>Package</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="https://play.google.com/store/apps/details?id=com.hagiostech.greekinterlinearbible">Hebrew/Greek Interlinear Bible</a> (English)</td>
+                        <td><code>com.hagiostech.greekinterlinearbible</code></td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://play.google.com/store/apps/details?id=com.hagiostech.greekinterlinearbible.spanish">Biblia Interlineal Hebreo/Griego</a> (Spanish)</td>
+                        <td><code>com.hagiostech.greekinterlinearbible.spanish</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Both apps accept exactly the same link and extras. See <a href="#choose">choosing English or Spanish</a>.</p>
+
+        <h2 id="link">Option 1: link (recommended)</h2>
+        <pre><code><span class="hk">hgib</span>://verse/<span class="hn">{book}</span>/<span class="hn">{chapter}</span>/<span class="hn">{verse}</span></code></pre>
+        <pre><code><span class="ht">Intent</span> intent = <span class="hk">new</span> <span class="ht">Intent</span>(<span class="ht">Intent</span>.ACTION_VIEW, <span class="ht">Uri</span>.<span class="hm">parse</span>(<span class="hs">"hgib://verse/43/3/16"</span>));
+<span class="hk">try</span> {
+    <span class="hm">startActivity</span>(intent);
+} <span class="hk">catch</span> (<span class="ht">ActivityNotFoundException</span> e) {
+    <span class="hc">// Neither app is installed: offer the Google Play listing instead.</span>
+}</code></pre>
+        <p>
+            This works whether the app is closed, in the background, or showing another of its
+            screens. From an Activity, no extra flags are needed. From a Service or other
+            non-Activity context, add <code>Intent.FLAG_ACTIVITY_NEW_TASK</code>, as with any launch.
+        </p>
+
+        <h2 id="extras">Option 2: extras on the launch intent</h2>
+        <p>Pass <code>book</code>, <code>chapter</code> and <code>verse</code> as <strong>int</strong> extras on the app's launch intent:</p>
+        <pre><code><span class="ht">Intent</span> intent = <span class="hm">getPackageManager</span>()
+        .<span class="hm">getLaunchIntentForPackage</span>(<span class="hs">"com.hagiostech.greekinterlinearbible"</span>);
+<span class="hk">if</span> (intent != <span class="hk">null</span>) {
+    intent.<span class="hm">addFlags</span>(<span class="ht">Intent</span>.FLAG_ACTIVITY_CLEAR_TOP | <span class="ht">Intent</span>.FLAG_ACTIVITY_SINGLE_TOP);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"book"</span>, <span class="hn">43</span>);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"chapter"</span>, <span class="hn">3</span>);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"verse"</span>, <span class="hn">16</span>);
+    <span class="hm">startActivity</span>(intent);
+}</code></pre>
+        <ul>
+            <li>
+                <strong>The two flags are required.</strong> Without them, if the app is already running,
+                Android only brings it to the front and the verse is ignored.
+            </li>
+            <li>The values must be ints. A value sent as a String (<code>"43"</code>) is treated as missing.</li>
+        </ul>
+
+        <h3>Android 11+ package visibility</h3>
+        <p>
+            If your app targets Android 11 (API 30) or later, <code>getLaunchIntentForPackage</code>
+            returns <code>null</code> unless you declare the packages in your manifest:
+        </p>
+        <pre><code>&lt;<span class="hk">queries</span>&gt;
+    &lt;<span class="hk">package</span> <span class="ht">android:name</span>=<span class="hs">"com.hagiostech.greekinterlinearbible"</span> /&gt;
+    &lt;<span class="hk">package</span> <span class="ht">android:name</span>=<span class="hs">"com.hagiostech.greekinterlinearbible.spanish"</span> /&gt;
+&lt;/<span class="hk">queries</span>&gt;</code></pre>
+        <p>The link in Option 1 does not need this entry.</p>
+
+        <h2 id="choose">Choosing English or Spanish</h2>
+        <ul>
+            <li>
+                <strong>Link:</strong> if the reader has only one of the apps, it opens. If they have
+                both, Android asks which one to use. To always open a specific one, set its package:
+                <pre><code>intent.<span class="hm">setPackage</span>(<span class="hs">"com.hagiostech.greekinterlinearbible"</span>);          <span class="hc">// English</span>
+intent.<span class="hm">setPackage</span>(<span class="hs">"com.hagiostech.greekinterlinearbible.spanish"</span>);  <span class="hc">// Spanish</span></code></pre>
+                With a package set and that app not installed, <code>startActivity</code> throws
+                <code>ActivityNotFoundException</code>, so you can fall back to the other app or to Google Play.
+            </li>
+            <li>
+                <strong>Extras:</strong> the package you pass to
+                <code>getLaunchIntentForPackage</code> chooses the app. It returns <code>null</code>
+                when that app isn't installed.
+            </li>
+        </ul>
+
+        <h2 id="numbering">Numbering</h2>
+        <ul>
+            <li><strong>Book:</strong> 1–66 in the order of the Protestant canon (listed below).</li>
+            <li>
+                <strong>Chapter and verse:</strong> standard English (KJV) versification, the same
+                in both apps. For example, Malachi has 4 chapters, Joel has 3, and Psalm titles are
+                not counted as verses.
+            </li>
+            <li>
+                <strong>A verse that doesn't exist</strong> (book 70, John 99:1, a missing part) opens the app
+                on the reader's last verse with a short "Verse not found" message. It never crashes.
+            </li>
+        </ul>
+
+        <p class="books-head mono">Old Testament</p>
+        <ol class="books">
+            <li><span class="n">1</span>Genesis</li><li><span class="n">2</span>Exodus</li><li><span class="n">3</span>Leviticus</li>
+            <li><span class="n">4</span>Numbers</li><li><span class="n">5</span>Deuteronomy</li><li><span class="n">6</span>Joshua</li>
+            <li><span class="n">7</span>Judges</li><li><span class="n">8</span>Ruth</li><li><span class="n">9</span>1 Samuel</li>
+            <li><span class="n">10</span>2 Samuel</li><li><span class="n">11</span>1 Kings</li><li><span class="n">12</span>2 Kings</li>
+            <li><span class="n">13</span>1 Chronicles</li><li><span class="n">14</span>2 Chronicles</li><li><span class="n">15</span>Ezra</li>
+            <li><span class="n">16</span>Nehemiah</li><li><span class="n">17</span>Esther</li><li><span class="n">18</span>Job</li>
+            <li><span class="n">19</span>Psalms</li><li><span class="n">20</span>Proverbs</li><li><span class="n">21</span>Ecclesiastes</li>
+            <li><span class="n">22</span>Song of Solomon</li><li><span class="n">23</span>Isaiah</li><li><span class="n">24</span>Jeremiah</li>
+            <li><span class="n">25</span>Lamentations</li><li><span class="n">26</span>Ezekiel</li><li><span class="n">27</span>Daniel</li>
+            <li><span class="n">28</span>Hosea</li><li><span class="n">29</span>Joel</li><li><span class="n">30</span>Amos</li>
+            <li><span class="n">31</span>Obadiah</li><li><span class="n">32</span>Jonah</li><li><span class="n">33</span>Micah</li>
+            <li><span class="n">34</span>Nahum</li><li><span class="n">35</span>Habakkuk</li><li><span class="n">36</span>Zephaniah</li>
+            <li><span class="n">37</span>Haggai</li><li><span class="n">38</span>Zechariah</li><li><span class="n">39</span>Malachi</li>
+        </ol>
+        <p class="books-head mono">New Testament</p>
+        <ol class="books" start="40">
+            <li><span class="n">40</span>Matthew</li><li><span class="n">41</span>Mark</li><li><span class="n">42</span>Luke</li>
+            <li><span class="n">43</span>John</li><li><span class="n">44</span>Acts</li><li><span class="n">45</span>Romans</li>
+            <li><span class="n">46</span>1 Corinthians</li><li><span class="n">47</span>2 Corinthians</li><li><span class="n">48</span>Galatians</li>
+            <li><span class="n">49</span>Ephesians</li><li><span class="n">50</span>Philippians</li><li><span class="n">51</span>Colossians</li>
+            <li><span class="n">52</span>1 Thessalonians</li><li><span class="n">53</span>2 Thessalonians</li><li><span class="n">54</span>1 Timothy</li>
+            <li><span class="n">55</span>2 Timothy</li><li><span class="n">56</span>Titus</li><li><span class="n">57</span>Philemon</li>
+            <li><span class="n">58</span>Hebrews</li><li><span class="n">59</span>James</li><li><span class="n">60</span>1 Peter</li>
+            <li><span class="n">61</span>2 Peter</li><li><span class="n">62</span>1 John</li><li><span class="n">63</span>2 John</li>
+            <li><span class="n">64</span>3 John</li><li><span class="n">65</span>Jude</li><li><span class="n">66</span>Revelation</li>
+        </ol>
+
+        <h2>Questions</h2>
+        <p>
+            Write to <a href="mailto:hagiostech@gmail.com">hagiostech@gmail.com</a>. We'd be glad to hear
+            which app you're linking from.
+        </p>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <a href="/">← Hagios Tech, Inc.</a>
+        </div>
+    </footer>
+</body>
+</html>
