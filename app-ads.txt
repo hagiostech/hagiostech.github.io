@@ -56,6 +56,9 @@ freewheel.tv, 536359-r-523319, RESELLER
 # Adagio - Adform
 adform.com, 3354, RESELLER, 9f5210a2f0999e32
 
+# Media.net
+media.net, 8CA25I7L0, DIRECT
+
 # Chocolate
 chocolateplatform.com, 23090, RESELLER, 49a66ce31a704197
 chocolateplatform.com, 23090, DIRECT, 49a66ce31a704197
