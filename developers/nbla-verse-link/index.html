@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Abrir un versículo de la NBLA desde su app · Hagios Tech</title>
+    <meta name="description" content="Cómo otras apps de Android pueden abrir la NBLA (Nueva Biblia de las Américas) directamente en un versículo, con un enlace o con extras en el intent.">
+    <meta name="theme-color" content="#07090d">
+    <link rel="icon" type="image/jpeg" href="/images/hagiostech-logo.jpg">
+    <link rel="canonical" href="https://hagiostech.com/developers/nbla-verse-link/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07090d;
+            --bg-raised: #0e1218;
+            --card: rgba(255, 255, 255, 0.035);
+            --code-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text: #e7ebf0;
+            --muted: #8d97a5;
+            --accent: #3ee0ff;
+            --hl-keyword: #c792ea;
+            --hl-type: #82aaff;
+            --hl-string: #c3e88d;
+            --hl-number: #f78c6c;
+            --hl-method: #ffcb6b;
+            --hl-comment: #6f7a8a;
+            --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f5f7fa;
+                --bg-raised: #ffffff;
+                --card: #ffffff;
+                --code-bg: #eef1f5;
+                --border: rgba(10, 20, 35, 0.1);
+                --border-strong: rgba(10, 20, 35, 0.2);
+                --text: #0d1420;
+                --muted: #556070;
+                --accent: #0089b3;
+                --hl-keyword: #8b2bb9;
+                --hl-type: #2f5bea;
+                --hl-string: #2e7d32;
+                --hl-number: #b35900;
+                --hl-method: #8a5a00;
+                --hl-comment: #6a737d;
+            }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+        .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+        .mono {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: color-mix(in srgb, var(--bg) 72%, transparent);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav { display: flex; align-items: center; height: 64px; }
+        .brand { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 600; }
+        .brand:hover { text-decoration: none; }
+        .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-strong); }
+
+        main { padding: 64px 0 80px; }
+
+        .eyebrow { color: var(--accent); }
+        h1 {
+            margin: 10px 0 14px;
+            font-size: clamp(2rem, 5vw, 2.9rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+        .lede { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; }
+
+        h2 {
+            margin: 56px 0 12px;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+        p, ul { margin: 0 0 14px; }
+        li { margin-bottom: 4px; }
+
+        code {
+            font-family: var(--mono);
+            font-size: 0.86em;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: var(--code-bg);
+            overflow-wrap: anywhere;
+            font-variant-ligatures: none;
+        }
+        pre {
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--code-bg);
+            overflow-x: auto;
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+        pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+        pre .hk { color: var(--hl-keyword); }
+        pre .ht { color: var(--hl-type); }
+        pre .hs { color: var(--hl-string); }
+        pre .hn { color: var(--hl-number); }
+        pre .hm { color: var(--hl-method); }
+        pre .hc { color: var(--hl-comment); font-style: italic; }
+
+        .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { color: var(--muted); font-weight: 500; }
+
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 2px 16px;
+            margin: 0 0 18px;
+            padding: 0;
+            list-style: none;
+            font-size: 0.92rem;
+        }
+        .books li { margin: 0; display: flex; gap: 10px; }
+        .books .n { font-family: var(--mono); color: var(--muted); min-width: 2ch; text-align: right; }
+        .books-head { color: var(--muted); margin: 18px 0 6px; }
+
+        footer { padding: 32px 0 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+        footer a { color: var(--muted); }
+        footer a:hover { color: var(--text); }
+
+        @media (max-width: 600px) {
+            .wrap { padding: 0 16px; }
+            main { padding: 40px 0 64px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap nav">
+            <a class="brand" href="/">
+                <img src="/images/hagiostech-logo.jpg" alt="" width="34" height="34">
+                Hagios Tech, Inc.
+            </a>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <span class="eyebrow mono">Para desarrolladores Android</span>
+        <h1>Abrir un versículo de la NBLA desde su app</h1>
+        <p class="lede">
+            Su app de Android puede abrir la Nueva Biblia de las Américas directamente en un
+            versículo, para que sus lectores lleguen de inmediato al texto de la NBLA. Todo ocurre
+            en el dispositivo, así que funciona sin conexión.
+        </p>
+
+        <p>
+            Este es un contrato estable: el formato del enlace, los nombres de los extras y la
+            numeración que se describen abajo no cambiarán.
+        </p>
+
+        <h2>La app</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>App</th><th>Paquete</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="https://play.google.com/store/apps/details?id=com.hagiostech.nbla">NBLA</a> (Nueva Biblia de las Américas)</td>
+                        <td><code>com.hagiostech.nbla</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 id="enlace">Opción 1: enlace (recomendada)</h2>
+        <pre><code><span class="hk">nbla</span>://verse/<span class="hn">{libro}</span>/<span class="hn">{capítulo}</span>/<span class="hn">{versículo}</span></code></pre>
+        <pre><code><span class="ht">Intent</span> intent = <span class="hk">new</span> <span class="ht">Intent</span>(<span class="ht">Intent</span>.ACTION_VIEW, <span class="ht">Uri</span>.<span class="hm">parse</span>(<span class="hs">"nbla://verse/43/3/16"</span>));
+<span class="hk">try</span> {
+    <span class="hm">startActivity</span>(intent);
+} <span class="hk">catch</span> (<span class="ht">ActivityNotFoundException</span> e) {
+    <span class="hc">// La NBLA no está instalada: ofrezca su página en Google Play.</span>
+}</code></pre>
+        <p>
+            Funciona tanto si la app está cerrada como si está en segundo plano o mostrando otra
+            de sus pantallas. Desde una Activity no hace falta ningún flag adicional. Desde un
+            Service u otro contexto que no sea una Activity, agregue
+            <code>Intent.FLAG_ACTIVITY_NEW_TASK</code>, como en cualquier lanzamiento.
+        </p>
+        <p>
+            Las palabras <code>nbla</code> y <code>verse</code> del enlace son fijas y van tal cual,
+            en minúsculas; solo los tres números cambian. Para que el enlace abra siempre la NBLA,
+            aunque otra app también lo acepte, indique el paquete:
+        </p>
+        <pre><code>intent.<span class="hm">setPackage</span>(<span class="hs">"com.hagiostech.nbla"</span>);</code></pre>
+
+        <h2 id="extras">Opción 2: extras en el intent de lanzamiento</h2>
+        <p>Pase <code>book</code>, <code>chapter</code> y <code>verse</code> como extras de tipo <strong>int</strong> en el intent de lanzamiento de la app:</p>
+        <pre><code><span class="ht">Intent</span> intent = <span class="hm">getPackageManager</span>()
+        .<span class="hm">getLaunchIntentForPackage</span>(<span class="hs">"com.hagiostech.nbla"</span>);
+<span class="hk">if</span> (intent != <span class="hk">null</span>) {
+    intent.<span class="hm">addFlags</span>(<span class="ht">Intent</span>.FLAG_ACTIVITY_CLEAR_TOP | <span class="ht">Intent</span>.FLAG_ACTIVITY_SINGLE_TOP);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"book"</span>, <span class="hn">43</span>);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"chapter"</span>, <span class="hn">3</span>);
+    intent.<span class="hm">putExtra</span>(<span class="hs">"verse"</span>, <span class="hn">16</span>);
+    <span class="hm">startActivity</span>(intent);
+}</code></pre>
+        <ul>
+            <li>
+                <strong>Los dos flags son obligatorios.</strong> Sin ellos, si la app ya está abierta,
+                Android solo la trae al frente y el versículo se ignora.
+            </li>
+            <li>
+                Los nombres de los extras están en inglés y son exactamente <code>book</code>,
+                <code>chapter</code> y <code>verse</code>.
+            </li>
+            <li>
+                Los valores deben ser int. Un valor enviado como String (<code>"43"</code>) o como
+                long se trata como si faltara.
+            </li>
+            <li><code>getLaunchIntentForPackage</code> devuelve <code>null</code> si la NBLA no está instalada.</li>
+        </ul>
+
+        <h3>Visibilidad de paquetes en Android 11+</h3>
+        <p>
+            Si su app apunta a Android 11 (API 30) o superior, <code>getLaunchIntentForPackage</code>
+            devuelve <code>null</code> a menos que declare el paquete en su manifiesto:
+        </p>
+        <pre><code>&lt;<span class="hk">queries</span>&gt;
+    &lt;<span class="hk">package</span> <span class="ht">android:name</span>=<span class="hs">"com.hagiostech.nbla"</span> /&gt;
+&lt;/<span class="hk">queries</span>&gt;</code></pre>
+        <p>El enlace de la Opción 1 no necesita esta declaración.</p>
+
+        <h2 id="lector">Qué ve el lector</h2>
+        <p>
+            La NBLA se abre en el capítulo del versículo, desplazada hasta él, y el versículo se
+            resalta brevemente para que el lector lo encuentre de inmediato. El versículo también
+            queda guardado en el historial del lector.
+        </p>
+
+        <h2 id="numeracion">Numeración</h2>
+        <ul>
+            <li><strong>Libro:</strong> del 1 al 66, en el orden del canon protestante (lista abajo).</li>
+            <li>
+                <strong>Capítulo y versículo:</strong> la versificación de la NBLA, que coincide con
+                la versificación inglesa estándar (KJV). Por ejemplo, Malaquías tiene 4 capítulos,
+                Joel tiene 3 y los títulos de los Salmos no se cuentan como versículos.
+            </li>
+            <li>
+                <strong>Un versículo que no existe</strong> (libro 70, Juan 99:1, una parte que falta)
+                abre la app donde el lector la dejó, con un breve mensaje de «Versículo no encontrado».
+                Nunca se cierra con un error.
+            </li>
+        </ul>
+
+        <p class="books-head mono">Antiguo Testamento</p>
+        <ol class="books">
+            <li><span class="n">1</span>Génesis</li><li><span class="n">2</span>Éxodo</li><li><span class="n">3</span>Levítico</li>
+            <li><span class="n">4</span>Números</li><li><span class="n">5</span>Deuteronomio</li><li><span class="n">6</span>Josué</li>
+            <li><span class="n">7</span>Jueces</li><li><span class="n">8</span>Rut</li><li><span class="n">9</span>1 Samuel</li>
+            <li><span class="n">10</span>2 Samuel</li><li><span class="n">11</span>1 Reyes</li><li><span class="n">12</span>2 Reyes</li>
+            <li><span class="n">13</span>1 Crónicas</li><li><span class="n">14</span>2 Crónicas</li><li><span class="n">15</span>Esdras</li>
+            <li><span class="n">16</span>Nehemías</li><li><span class="n">17</span>Ester</li><li><span class="n">18</span>Job</li>
+            <li><span class="n">19</span>Salmos</li><li><span class="n">20</span>Proverbios</li><li><span class="n">21</span>Eclesiastés</li>
+            <li><span class="n">22</span>Cantares</li><li><span class="n">23</span>Isaías</li><li><span class="n">24</span>Jeremías</li>
+            <li><span class="n">25</span>Lamentaciones</li><li><span class="n">26</span>Ezequiel</li><li><span class="n">27</span>Daniel</li>
+            <li><span class="n">28</span>Oseas</li><li><span class="n">29</span>Joel</li><li><span class="n">30</span>Amós</li>
+            <li><span class="n">31</span>Abdías</li><li><span class="n">32</span>Jonás</li><li><span class="n">33</span>Miqueas</li>
+            <li><span class="n">34</span>Nahúm</li><li><span class="n">35</span>Habacuc</li><li><span class="n">36</span>Sofonías</li>
+            <li><span class="n">37</span>Hageo</li><li><span class="n">38</span>Zacarías</li><li><span class="n">39</span>Malaquías</li>
+        </ol>
+        <p class="books-head mono">Nuevo Testamento</p>
+        <ol class="books" start="40">
+            <li><span class="n">40</span>Mateo</li><li><span class="n">41</span>Marcos</li><li><span class="n">42</span>Lucas</li>
+            <li><span class="n">43</span>Juan</li><li><span class="n">44</span>Hechos</li><li><span class="n">45</span>Romanos</li>
+            <li><span class="n">46</span>1 Corintios</li><li><span class="n">47</span>2 Corintios</li><li><span class="n">48</span>Gálatas</li>
+            <li><span class="n">49</span>Efesios</li><li><span class="n">50</span>Filipenses</li><li><span class="n">51</span>Colosenses</li>
+            <li><span class="n">52</span>1 Tesalonicenses</li><li><span class="n">53</span>2 Tesalonicenses</li><li><span class="n">54</span>1 Timoteo</li>
+            <li><span class="n">55</span>2 Timoteo</li><li><span class="n">56</span>Tito</li><li><span class="n">57</span>Filemón</li>
+            <li><span class="n">58</span>Hebreos</li><li><span class="n">59</span>Santiago</li><li><span class="n">60</span>1 Pedro</li>
+            <li><span class="n">61</span>2 Pedro</li><li><span class="n">62</span>1 Juan</li><li><span class="n">63</span>2 Juan</li>
+            <li><span class="n">64</span>3 Juan</li><li><span class="n">65</span>Judas</li><li><span class="n">66</span>Apocalipsis</li>
+        </ol>
+
+        <h2>Preguntas</h2>
+        <p>
+            Escríbanos a <a href="mailto:hagiostech@gmail.com">hagiostech@gmail.com</a>. Nos dará
+            gusto saber desde qué app enlaza a la NBLA.
+        </p>
+        <p>
+            ¿Busca el texto interlineal hebreo/griego? Las apps de la Biblia Interlineal ofrecen un
+            enlace equivalente: <a href="/developers/verse-link/">Open a verse in the Interlinear Bible</a> (en inglés).
+        </p>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <a href="/">← Hagios Tech, Inc.</a>
+        </div>
+    </footer>
+</body>
+</html>
